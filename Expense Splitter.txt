@@ -1,0 +1,128 @@
+import java.util.*;
+
+// User class
+class User {
+    String name;
+    double balance; // +ve means user should receive, -ve means user owes
+
+    User(String name) {
+        this.name = name;
+        this.balance = 0.0;
+    }
+}
+
+// Expense class
+class Expense {
+    String description;
+    double amount;
+    List<User> participants;
+    User paidBy;
+
+    Expense(String description, double amount, User paidBy, List<User> participants) {
+        this.description = description;
+        this.amount = amount;
+        this.paidBy = paidBy;
+        this.participants = participants;
+    }
+}
+
+// Main class
+public class ExpenseSplitter {
+
+    static Map<String, User> users = new HashMap<>();
+    static List<Expense> expenses = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    // Add user
+    static void addUser() {
+        System.out.print("Enter user name: ");
+        String name = sc.next();
+        users.put(name, new User(name));
+        System.out.println("User added.");
+    }
+
+    // Add expense
+    static void addExpense() {
+        System.out.print("Expense description: ");
+        String desc = sc.next();
+
+        System.out.print("Total amount: ");
+        double amount = sc.nextDouble();
+
+        System.out.print("Paid by (user name): ");
+        String paidByName = sc.next();
+
+        if (!users.containsKey(paidByName)) {
+            System.out.println("User not found.");
+            return;
+        }
+
+        User paidBy = users.get(paidByName);
+
+        System.out.print("Number of participants: ");
+        int count = sc.nextInt();
+
+        List<User> participants = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            System.out.print("Participant name: ");
+            String name = sc.next();
+            if (users.containsKey(name)) {
+                participants.add(users.get(name));
+            }
+        }
+
+        double splitAmount = amount / participants.size();
+
+        for (User u : participants) {
+            u.balance -= splitAmount;
+        }
+        paidBy.balance += amount;
+
+        expenses.add(new Expense(desc, amount, paidBy, participants));
+        System.out.println("Expense added and split equally.");
+    }
+
+    // Show summary
+    static void showSummary() {
+        System.out.println("\n--- Payment Summary ---");
+        for (User u : users.values()) {
+            if (u.balance > 0)
+                System.out.printf("%s should receive ₹%.2f\n", u.name, u.balance);
+            else if (u.balance < 0)
+                System.out.printf("%s owes ₹%.2f\n", u.name, -u.balance);
+            else
+                System.out.println(u.name + " is settled up.");
+        }
+    }
+
+    public static void main(String[] args) {
+
+        while (true) {
+            System.out.println("\n--- Expense Splitter ---");
+            System.out.println("1. Add User");
+            System.out.println("2. Add Expense");
+            System.out.println("3. Show Summary");
+            System.out.println("4. Exit");
+            System.out.print("Choose option: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addUser();
+                    break;
+                case 2:
+                    addExpense();
+                    break;
+                case 3:
+                    showSummary();
+                    break;
+                case 4:
+                    System.out.println("Thank you for using Expense Splitter!");
+                    return;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+}

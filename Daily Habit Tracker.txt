@@ -1,0 +1,109 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class DailyHabitTracker {
+
+    static ArrayList<String> habits = new ArrayList<>();
+    static ArrayList<String> completedHabits = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void addHabits() {
+        System.out.print("How many habits do you want to add? ");
+        int n = sc.nextInt();
+        sc.nextLine(); // consume newline
+
+        for (int i = 0; i < n; i++) {
+            System.out.print("Enter habit " + (i + 1) + ": ");
+            habits.add(sc.nextLine());
+        }
+    }
+
+    public static void markCompleted() {
+        if (habits.isEmpty()) {
+            System.out.println("No pending habits.");
+            return;
+        }
+
+        System.out.println("\nPending Habits:");
+        for (int i = 0; i < habits.size(); i++) {
+            System.out.println((i + 1) + ". " + habits.get(i));
+        }
+
+        System.out.print("Enter habit number to mark as completed: ");
+        int choice = sc.nextInt();
+
+        if (choice >= 1 && choice <= habits.size()) {
+            completedHabits.add(habits.remove(choice - 1));
+            System.out.println("Habit marked as completed.");
+        } else {
+            System.out.println("Invalid choice.");
+        }
+    }
+
+    public static void showHabits() {
+        System.out.println("\nCompleted Habits:");
+        if (completedHabits.isEmpty()) {
+            System.out.println("None");
+        } else {
+            for (String habit : completedHabits) {
+                System.out.println("✔ " + habit);
+            }
+        }
+
+        System.out.println("\nPending Habits:");
+        if (habits.isEmpty()) {
+            System.out.println("None");
+        } else {
+            for (String habit : habits) {
+                System.out.println("- " + habit);
+            }
+        }
+    }
+
+    public static void weeklyScore() {
+        int total = habits.size() + completedHabits.size();
+
+        if (total == 0) {
+            System.out.println("No habits tracked this week.");
+            return;
+        }
+
+        double score = ((double) completedHabits.size() / total) * 100;
+        System.out.printf("Weekly Habit Score: %.2f%%\n", score);
+    }
+
+    public static void main(String[] args) {
+
+        while (true) {
+            System.out.println("\n--- Daily Habit Tracker ---");
+            System.out.println("1. Add Habits");
+            System.out.println("2. Mark Habit as Completed");
+            System.out.println("3. Show Habit Status");
+            System.out.println("4. Show Weekly Habit Score");
+            System.out.println("5. Exit");
+
+            System.out.print("Choose an option: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addHabits();
+                    break;
+                case 2:
+                    markCompleted();
+                    break;
+                case 3:
+                    showHabits();
+                    break;
+                case 4:
+                    weeklyScore();
+                    break;
+                case 5:
+                    System.out.println("Keep building good habits! 👏");
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+}
